@@ -61,6 +61,42 @@ export default function ProfilePage() {
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
 
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const supabase = createClient();
+        const { data: { user: authUser }, error: authErr } = await supabase.auth.getUser();
+        if (authErr || !authUser) { setError("Please sign in"); return; }
+
+        const name = authUser.user_metadata?.name || authUser.email?.split("@")[0] || "User";
+        setUser({
+          id: authUser.id,
+          email: authUser.email ?? "",
+          created_at: authUser.created_at ?? "",
+          name,
+        });
+        setNameValue(name);
+
+        const { data: links } = await supabase
+          .from("links")
+          .select("clicks_count, qr_code_url")
+          .eq("owner", authUser.id)
+          .eq("is_deleted", false);
+
+        setStats({
+          totalLinks: links?.length ?? 0,
+          totalClicks: links?.reduce((s, l) => s + (l.clicks_count || 0), 0) ?? 0,
+          totalQr: links?.filter((l) => l.qr_code_url).length ?? 0,
+        });
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : "Failed to load profile");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
   // Never keep passwords in a page the user has left.
   useResetOnHide(() => {
     setCurrentPwd("");
@@ -78,7 +114,7 @@ export default function ProfilePage() {
       setNameSaved(true);
       setTimeout(() => setNameSaved(false), 2000);
       setEditingName(false);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Failed to update name:", err);
     } finally {
       setSavingName(false);
@@ -101,8 +137,8 @@ export default function ProfilePage() {
       setPwdSaved(true);
       setCurrentPwd(""); setNewPwd("");
       setTimeout(() => { setPwdSaved(false); setShowPwdForm(false); }, 2000);
-    } catch (err: any) {
-      setPwdError(err.message || "Failed to update password");
+    } catch (err: unknown) {
+      setPwdError(err instanceof Error ? err.message : "Failed to update password");
     } finally {
       setSavingPwd(false);
     }

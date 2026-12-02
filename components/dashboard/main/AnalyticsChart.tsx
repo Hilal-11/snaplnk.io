@@ -16,6 +16,24 @@ import { useDailyClicks } from "@/hooks/useDashboardData";
 import type { ClickRange } from "@/lib/dashboard/cache";
 
 export default function AnalyticsChart() {
+  const [data, setData] = useState<DailyPoint[]>([]);
+  const [range, setRange] = useState<"7d" | "30d" | "90d">("30d");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/analytics/overview?range=${range}`)
+      .then((r) => r.json())
+      .then((json) => {
+        if (!cancelled) setData(json.data ?? []);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [range]);
   const [range, setRange] = useState<ClickRange>("30d");
   const { data: points, error } = useDailyClicks(range);
   const data = points ?? [];
@@ -36,7 +54,7 @@ export default function AnalyticsChart() {
           {(["7d", "30d", "90d"] as const).map((r) => (
             <button
               key={r}
-              onClick={() => setRange(r)}
+              onClick={() => { setLoading(true); setRange(r); }}
               className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
                 range === r
                   ? "bg-white text-neutral-900 shadow-sm"
