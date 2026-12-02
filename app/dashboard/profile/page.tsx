@@ -80,8 +80,8 @@ export default function ProfilePage() {
           totalClicks: links?.reduce((s, l) => s + (l.clicks_count || 0), 0) ?? 0,
           totalQr: links?.filter((l) => l.qr_code_url).length ?? 0,
         });
-      } catch (err: any) {
-        setError(err.message || "Failed to load profile");
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : "Failed to load profile");
       } finally {
         setLoading(false);
       }
@@ -99,7 +99,7 @@ export default function ProfilePage() {
       setNameSaved(true);
       setTimeout(() => setNameSaved(false), 2000);
       setEditingName(false);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Failed to update name:", err);
     } finally {
       setSavingName(false);
@@ -122,8 +122,8 @@ export default function ProfilePage() {
       setPwdSaved(true);
       setCurrentPwd(""); setNewPwd("");
       setTimeout(() => { setPwdSaved(false); setShowPwdForm(false); }, 2000);
-    } catch (err: any) {
-      setPwdError(err.message || "Failed to update password");
+    } catch (err: unknown) {
+      setPwdError(err instanceof Error ? err.message : "Failed to update password");
     } finally {
       setSavingPwd(false);
     }

@@ -24,11 +24,18 @@ export default function AnalyticsChart() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
+    let cancelled = false;
     fetch(`/api/analytics/overview?range=${range}`)
       .then((r) => r.json())
-      .then((json) => setData(json.data ?? []))
-      .finally(() => setLoading(false));
+      .then((json) => {
+        if (!cancelled) setData(json.data ?? []);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [range]);
 
   const totalInRange = data.reduce((sum, d) => sum + d.count, 0);
@@ -46,7 +53,7 @@ export default function AnalyticsChart() {
           {(["7d", "30d", "90d"] as const).map((r) => (
             <button
               key={r}
-              onClick={() => setRange(r)}
+              onClick={() => { setLoading(true); setRange(r); }}
               className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
                 range === r
                   ? "bg-white text-neutral-900 shadow-sm"

@@ -70,6 +70,10 @@ export default function CommandPalette({
   open: boolean;
   onClose: () => void;
 }) {
+  return <CommandPaletteContent onClose={onClose} />;
+}
+
+function CommandPaletteContent({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -99,21 +103,12 @@ export default function CommandPalette({
   const flat = filtered;
 
   useEffect(() => {
-    if (open) {
-      setQuery("");
-      setActiveFilter("all");
-      setActiveIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 0);
-    }
-  }, [open]);
-
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [query, activeFilter]);
+    const timer = setTimeout(() => inputRef.current?.focus(), 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     function handleKey(e: KeyboardEvent) {
-      if (!open) return;
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowDown") {
         e.preventDefault();
@@ -133,9 +128,8 @@ export default function CommandPalette({
     }
     document.addEventListener("keydown", handleKey);
     return () => document.removeEventListener("keydown", handleKey);
-  }, [open, flat, activeIndex, onClose, router]);
+  }, [flat, activeIndex, onClose, router]);
 
-  if (!open) return null;
 
   let runningIndex = -1;
 
@@ -152,7 +146,7 @@ export default function CommandPalette({
           <input
             ref={inputRef}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => { setQuery(e.target.value); setActiveIndex(0); }}
             placeholder="Search links, pages, QR codes, settings, users and more ..."
             className="flex-1 text-sm outline-none placeholder:text-neutral-400"
           />
@@ -166,7 +160,7 @@ export default function CommandPalette({
             return (
               <button
                 key={f.key}
-                onClick={() => setActiveFilter(f.key)}
+                onClick={() => { setActiveFilter(f.key); setActiveIndex(0); }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                   active
                     ? "bg-neutral-900 text-white border-neutral-900"

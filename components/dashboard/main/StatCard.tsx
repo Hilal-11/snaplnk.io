@@ -89,7 +89,7 @@ export default function StatCard({
                 stroke="currentColor"
                 strokeOpacity={0.35}
                 strokeWidth={1.5}
-                dot={(props: any) =>
+                dot={(props: { index?: number; cx?: number; cy?: number }) =>
                   props.index === peakIndex ? (
                     <circle
                       key={props.index}

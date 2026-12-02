@@ -221,7 +221,7 @@ export async function POST(request: NextRequest) {
 
   // 5) Insert. Uniqueness is enforced by the UNIQUE(short_code) constraint.
   //    (A SELECT pre-check is unreliable: RLS hides other users' rows from you.)
-  let link: Record<string, any> | null = null;
+  let link: Record<string, unknown> | null = null;
   const attempts = isCustomAlias ? 1 : MAX_CODE_ATTEMPTS;
 
   for (let i = 0; i < attempts; i++) {
@@ -243,7 +243,7 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (!error) {
-      link = data as unknown as Record<string, any>;
+      link = data as unknown as Record<string, unknown>;
       break;
     }
 
@@ -291,7 +291,7 @@ export async function POST(request: NextRequest) {
       if (updateError) {
         console.error("[POST /api/links] QR update failed:", updateError);
       } else if (updated) {
-        link = updated as unknown as Record<string, any>;
+        link = updated as unknown as Record<string, unknown>;
       }
     }
   } catch (qrError) {
